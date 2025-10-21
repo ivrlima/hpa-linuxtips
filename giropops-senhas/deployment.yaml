@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    description: Scale 3 replicas temp
+  labels:
+    app: giropops-senhas
+  name: giropops-senhas
+  namespace: default
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: giropops-senhas
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: giropops-senhas
+    spec:
+      containers:
+      - env:
+        - name: REDIS_HOST
+          value: redis-service
+        image: linuxtips/giropops-senhas:1.0
+        imagePullPolicy: Always
+        name: giropops-senhas
+        ports:
+        - containerPort: 5000
+          protocol: TCP
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "256Mi"
+      restartPolicy: Always
